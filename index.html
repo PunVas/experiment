@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Show username from cookie</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding: 24px; }
+    .card { border: 1px solid #ddd; padding: 16px; border-radius:8px; max-width:420px; }
+    .small { font-size:0.9rem; color:#555; }
+    button { margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Welcome</h2>
+
+    <p id="greeting" class="small">Loading username...</p>
+
+    <form id="loginForm" style="margin-top:12px;">
+      <label for="username">Set username cookie (demo):</label><br/>
+      <input id="username" name="username" type="text" placeholder="type a username" />
+      <br/>
+      <button type="submit">Set username cookie</button>
+    </form>
+
+    <div style="margin-top:12px">
+      <button id="logoutBtn">Clear username cookie (logout)</button>
+    </div>
+  </div>
+
+  <script>
+    const COOKIE_NAME = 'gh_username';
+
+    function setCookie(name, value, expiresDays = 7, path = '/') {
+      const encoded = encodeURIComponent(value);
+      let cookie = name + '=' + encoded + '; path=' + path + '; SameSite=Lax';
+      if (expiresDays !== null) {
+        const d = new Date();
+        d.setTime(d.getTime() + expiresDays * 24*60*60*1000);
+        cookie += '; expires=' + d.toUTCString();
+      }
+      document.cookie = cookie;
+    }
+
+    function getCookie(name) {
+      const match = document.cookie.split('; ').find(row => row.startsWith(name + '='));
+      if (!match) return null;
+      const raw = match.split('=').slice(1).join('=');
+      try {
+        return decodeURIComponent(raw);
+      } catch (e) {
+        return raw;
+      }
+    }
+
+    function deleteCookie(name, path = '/') {
+      deleteCookie(name, path = '/')
+      document.cookie = name + '=; path=' + path + '; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+    }
+
+    function displayUsername() {
+      const el = document.getElementById('greeting');
+      const username = getCookie(COOKIE_NAME);
+      if (username) {
+        el.textContent = 'Hello, ' + username + ' 👋';
+      } else {
+        el.textContent = 'No username cookie found. You can set one using the form below.';
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = document.getElementById('username');
+      const name = input.value.trim();
+      if (!name) {
+        alert('Please enter a username to set in the cookie.');
+        return;
+      }
+      setCookie(COOKIE_NAME, name, 30);
+      input.value = '';
+      displayUsername();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      deleteCookie(COOKIE_NAME);
+      displayUsername();
+    });
+
+    displayUsername();
+  </script>
+</body>
+</html>
